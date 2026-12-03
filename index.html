@@ -4720,10 +4720,9 @@
       catalogPage.querySelector('.asset-catalog-head').insertAdjacentElement('afterend', standardPanel);
       const projectSourceRows = [
         {name:'白玉兰测试20260203',code:'XM-001',major:'建筑专业',projectType:'卷烟厂',source:'平台创建',time:'2026-08-25 18:01'},
-        {name:'测试项目3333',code:'XM-002',major:'弱电及信息化',projectType:'卷烟厂',source:'外部系统同步',time:'2026-08-21 17:58'},
-        {name:'牛来',code:'XM-003',major:'弱电及信息化',projectType:'卷烟厂',source:'历史数据导入',time:'2026-08-20 14:00'}
+        {name:'测试项目3333',code:'XM-002',major:'弱电及信息化',projectType:'卷烟厂',source:'外部系统同步',time:'2026-08-21 17:58'}
       ];
-      const projectSources = ['全部来源','平台创建','外部系统同步','历史数据导入'];
+      const projectSources = ['全部来源','平台创建','外部系统同步'];
       let selectedProjectSource = '全部来源';
       let projectSourceKeyword = '';
       const renderProjectSourcePanel = () => {
@@ -8398,9 +8397,8 @@
       content.appendChild(page);
 
       const sourceMeta = [
-        { name: '平台创建', count: 125, percent: '61.58%', color: '#20bdb7', code: 'PLT' },
-        { name: '外部系统同步', count: 48, percent: '23.65%', color: '#3d9be9', code: 'EXT' },
-        { name: '历史数据导入', count: 30, percent: '14.78%', color: '#f0a448', code: 'HIS' }
+        { name: '平台创建', count: 125, percent: '72.25%', color: '#20bdb7', code: 'PLT' },
+        { name: '外部系统同步', count: 48, percent: '27.75%', color: '#3d9be9', code: 'EXT' }
       ];
 
       const projectSeeds = [
@@ -8411,8 +8409,7 @@
       ];
       const sourceDetail = {
         '平台创建': () => ({ specific: '本平台', status: '创建成功' }),
-        '外部系统同步': index => ({ specific: index % 2 ? '外部业务系统 A（模拟）' : '外部业务系统 B（模拟）', status: '同步成功' }),
-        '历史数据导入': index => ({ specific: `历史项目资料导入包_${String(index).padStart(3, '0')}.zip`, status: '导入成功' })
+        '外部系统同步': index => ({ specific: index % 2 ? '外部业务系统 A（模拟）' : '外部业务系统 B（模拟）', status: '同步成功' })
       };
       const dateAt = (index, typeOffset) => {
         const month = String((index + typeOffset) % 8 + 1).padStart(2, '0');
@@ -8434,8 +8431,7 @@
               source: meta.name,
               sourceIndex,
               accessTime: dateAt(i + 1, sourceIndex * 2),
-              sequence: globalIndex,
-              flowFailure: meta.name === '历史数据导入' && i === 2
+              sequence: globalIndex
             });
           }
         });
@@ -8492,9 +8488,9 @@
           { name: 'rvt', count: 142, color: '#327ddd' }, { name: 'stp', count: 0, color: '#f0b258' },
           { name: 'pmodel', count: 6, color: '#e57858' }, { name: 'dgn', count: 4, color: '#4cd9a0' }
         ];
-        return `<section class="asset-viz-overview"><div class="asset-viz-section-label">整体项目情况</div><div class="asset-viz-metrics">${metric('项目数量（个）', '203', '▤')}${metric('建筑面积（万㎡）', '715358805.58', '▧')}${metric('单体数量（个）', '439', '◈')}${metric('构件数量（个）', '43604094', '◆')}${metric('模型文件数量（个）', '1465', '↔')}</div></section><div class="asset-viz-chart-grid">${smallChart('业务类型统计', business)}${smallChart('项目类型统计', types)}${smallChart('数据类型统计', dataTypes)}${smallChart('模型格式统计', formats, { unit: '个' })}</div><section class="asset-viz-usage-grid"><article><div class="asset-viz-section-label">模型下载数量</div><div class="asset-viz-usage-body"><b>1,286</b><span>近 30 日下载次数</span><div class="asset-viz-bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:43%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:52%"></i><i style="height:76%"></i></div></div></article><article><div class="asset-viz-section-label">项目发布数量</div><div class="asset-viz-usage-body"><b>126</b><span>已发布项目数量</span><div class="asset-viz-bars orange"><i style="height:34%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:71%"></i><i style="height:58%"></i><i style="height:84%"></i><i style="height:65%"></i><i style="height:79%"></i></div></div></article><article><div class="asset-viz-section-label">项目数据应用情况</div><div class="asset-viz-application"><p><span>项目模型浏览</span><b>356 次</b></p><p><span>项目数据查询</span><b>278 次</b></p><p><span>数据成果下载</span><b>126 次</b></p></div></article><article><div class="asset-viz-section-label">服务数据应用情况</div><div class="asset-viz-application"><p><span>数据共享服务</span><b>86 次</b></p><p><span>模型轻量化服务</span><b>54 次</b></p><p><span>标准字典服务</span><b>37 次</b></p></div></article></section>`;
+        return `<section class="asset-viz-overview"><div class="asset-viz-section-label">整体项目情况</div><div class="asset-viz-metrics">${metric('项目数量（个）', '173', '▤')}${metric('建筑面积（万㎡）', '715358805.58', '▧')}${metric('单体数量（个）', '439', '◈')}${metric('构件数量（个）', '43604094', '◆')}${metric('模型文件数量（个）', '1465', '↔')}</div></section><div class="asset-viz-chart-grid">${smallChart('业务类型统计', business)}${smallChart('项目类型统计', types)}${smallChart('数据类型统计', dataTypes)}${smallChart('模型格式统计', formats, { unit: '个' })}</div><section class="asset-viz-usage-grid"><article><div class="asset-viz-section-label">模型下载数量</div><div class="asset-viz-usage-body"><b>1,286</b><span>近 30 日下载次数</span><div class="asset-viz-bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:43%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:52%"></i><i style="height:76%"></i></div></div></article><article><div class="asset-viz-section-label">项目发布数量</div><div class="asset-viz-usage-body"><b>126</b><span>已发布项目数量</span><div class="asset-viz-bars orange"><i style="height:34%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:71%"></i><i style="height:58%"></i><i style="height:84%"></i><i style="height:65%"></i><i style="height:79%"></i></div></div></article><article><div class="asset-viz-section-label">项目数据应用情况</div><div class="asset-viz-application"><p><span>项目模型浏览</span><b>356 次</b></p><p><span>项目数据查询</span><b>278 次</b></p><p><span>数据成果下载</span><b>126 次</b></p></div></article><article><div class="asset-viz-section-label">服务数据应用情况</div><div class="asset-viz-application"><p><span>数据共享服务</span><b>86 次</b></p><p><span>模型轻量化服务</span><b>54 次</b></p><p><span>标准字典服务</span><b>37 次</b></p></div></article></section>`;
       };
-      const sourceStatistic = () => `<section class="asset-source-section"><div class="asset-source-section-head"><div class="asset-viz-section-label">项目数据来源管理</div></div><div class="asset-source-layout"><section class="asset-source-card asset-source-chart-card"><h3>项目来源统计</h3><div class="asset-source-ring-box">${makeRing(sourceMeta, 203, true)}<div class="asset-source-center"><b>203</b><span>项目总数</span></div><div class="asset-source-tooltip" data-source-tooltip hidden></div></div><ul class="asset-source-legend">${sourceMeta.map(item => `<li><button type="button" data-source-legend="${safe(item.name)}"><i style="background:${item.color}"></i><span>${item.name}</span><b>${item.count} 个</b><em>${item.percent}</em></button></li>`).join('')}</ul><p class="asset-source-hint">点击来源分类可筛选右侧项目列表</p></section><section class="asset-source-card asset-source-list-card"><div class="asset-source-list-head"><h3>项目数据来源</h3><span>共 ${getFilteredProjects().length} 个项目</span></div><div class="asset-source-filter"><label>项目名称<input class="input" data-source-keyword value="${safe(state.keyword)}" placeholder="请输入项目名称"></label><label>项目来源<select class="select" data-source-select>${['全部', ...sourceMeta.map(item => item.name)].map(item => `<option ${state.source === item ? 'selected' : ''}>${item}</option>`).join('')}</select></label><button class="btn primary" type="button" data-source-query>查询</button><button class="btn light" type="button" data-source-reset>重置</button></div><div class="asset-source-table-wrap"><table class="asset-source-table"><thead><tr><th>序号</th><th>项目名称</th><th>项目来源</th><th>接入时间</th><th>操作</th></tr></thead><tbody>${renderSourceRows()}</tbody></table></div>${renderSourcePager()}</section></div></section>`;
+      const sourceStatistic = () => `<section class="asset-source-section"><div class="asset-source-section-head"><div class="asset-viz-section-label">项目数据来源管理</div></div><div class="asset-source-layout"><section class="asset-source-card asset-source-chart-card"><h3>项目来源统计</h3><div class="asset-source-ring-box">${makeRing(sourceMeta, 173, true)}<div class="asset-source-center"><b>173</b><span>项目总数</span></div><div class="asset-source-tooltip" data-source-tooltip hidden></div></div><ul class="asset-source-legend">${sourceMeta.map(item => `<li><button type="button" data-source-legend="${safe(item.name)}"><i style="background:${item.color}"></i><span>${item.name}</span><b>${item.count} 个</b><em>${item.percent}</em></button></li>`).join('')}</ul><p class="asset-source-hint">点击来源分类可筛选右侧项目列表</p></section><section class="asset-source-card asset-source-list-card"><div class="asset-source-list-head"><h3>项目数据来源</h3><span>共 ${getFilteredProjects().length} 个项目</span></div><div class="asset-source-filter"><label>项目名称<input class="input" data-source-keyword value="${safe(state.keyword)}" placeholder="请输入项目名称"></label><label>项目来源<select class="select" data-source-select>${['全部', ...sourceMeta.map(item => item.name)].map(item => `<option ${state.source === item ? 'selected' : ''}>${item}</option>`).join('')}</select></label><button class="btn primary" type="button" data-source-query>查询</button><button class="btn light" type="button" data-source-reset>重置</button></div><div class="asset-source-table-wrap"><table class="asset-source-table"><thead><tr><th>序号</th><th>项目名称</th><th>项目来源</th><th>接入时间</th><th>操作</th></tr></thead><tbody>${renderSourceRows()}</tbody></table></div>${renderSourcePager()}</section></div></section>`;
       const renderSourceRows = () => {
         const allRows = getFilteredProjects();
         const rows = visibleRows();
@@ -8545,10 +8541,7 @@
       const getFlow = item => {
         const steps = item.source === '平台创建'
           ? [['项目创建', item.accessTime], ['数据保存', '2026-08-19 10:22'], ['创建完成', '2026-08-19 10:23']]
-          : item.source === '外部系统同步'
-            ? [['外部数据接收', item.accessTime], ['数据同步处理', '2026-08-20 09:38'], ['项目数据入库', '2026-08-20 09:41']]
-            : [['历史文件接收', item.accessTime], ['数据解析处理', '2026-08-21 15:14'], ['项目数据入库', '2026-08-21 15:19']];
-        if (item.flowFailure) steps.splice(2, 0, ['数据解析处理', '2026-08-21 15:16', '失败', '文件内部分模型属性缺失，补齐后已重新处理。']);
+          : [['外部数据接收', item.accessTime], ['数据同步处理', '2026-08-20 09:38'], ['项目数据入库', '2026-08-20 09:41']];
         return steps.map((step, index) => `<div class="asset-trace-step ${step[2] === '失败' ? 'failed' : ''}"><i></i><div><b>${step[0]}</b><time>${step[1]}</time>${step[2] === '失败' ? `<span class="asset-trace-status failed">失败</span><p>失败原因：${step[3]}</p>` : `<span class="asset-trace-status">成功</span>`}</div></div>`).join('');
       };
       const openTrace = id => {
