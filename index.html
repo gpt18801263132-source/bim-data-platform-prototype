@@ -8385,5 +8385,235 @@
     })();
   </script>
 <script>document.querySelector('[data-operations-entry]').addEventListener('click', () => { window.location.href = 'operations.html'; });</script>
+  <script>
+    /* 数据资产全览：数据可视化统计 / 项目数据来源管理
+       仅在既有“数据可视化统计”二级菜单内补充来源统计、查询和追溯能力。 */
+    (() => {
+      const content = document.querySelector('.content');
+      if (!content || document.getElementById('assetVisualizationStatisticsPage')) return;
+
+      const page = document.createElement('section');
+      page.id = 'assetVisualizationStatisticsPage';
+      page.className = 'page asset-visualization-page';
+      content.appendChild(page);
+
+      const sourceMeta = [
+        { name: '平台创建', count: 125, percent: '61.58%', color: '#20bdb7', code: 'PLT' },
+        { name: '外部系统同步', count: 48, percent: '23.65%', color: '#3d9be9', code: 'EXT' },
+        { name: '历史数据导入', count: 30, percent: '14.78%', color: '#f0a448', code: 'HIS' }
+      ];
+
+      const projectSeeds = [
+        '合肥卷烟厂联合工房建设项目', '合肥烟草物流中心技术改造项目', '高新区烟草专卖管理中心建设项目',
+        '肥东县烟叶收购站改造项目', '庐江卷烟配送中心建设项目', '包河区烟草专卖办公楼项目',
+        '合肥卷烟厂动力车间改造项目', '巢湖烟叶仓储中心建设项目', '长丰县烟草物流配套项目',
+        '蜀山区烟草业务用房项目', '经开区卷烟配送站建设项目', '合肥烟草数据中心机房改造项目'
+      ];
+      const sourceDetail = {
+        '平台创建': index => ({ specific: '本平台', raw: `HF-BIM-${String(2026001 + index).padStart(7, '0')}`, status: '创建成功' }),
+        '外部系统同步': index => ({ specific: index % 2 ? '外部业务系统 A（模拟）' : '外部业务系统 B（模拟）', raw: `EXT-PRJ-${String(80000 + index)}`, status: '同步成功' }),
+        '历史数据导入': index => ({ specific: `历史项目资料导入包_${String(index).padStart(3, '0')}.zip`, raw: `IMP-2026-${String(3000 + index)}`, status: '导入成功' })
+      };
+      const dateAt = (index, typeOffset) => {
+        const month = String((index + typeOffset) % 8 + 1).padStart(2, '0');
+        const day = String((index * 3 + typeOffset) % 27 + 1).padStart(2, '0');
+        const hour = String((index * 5 + 8) % 10 + 8).padStart(2, '0');
+        return `2026-${month}-${day} ${hour}:${String((index * 7) % 60).padStart(2, '0')}`;
+      };
+      const makeProjects = () => {
+        const rows = [];
+        sourceMeta.forEach((meta, sourceIndex) => {
+          for (let i = 0; i < meta.count; i += 1) {
+            const globalIndex = rows.length + 1;
+            const baseName = projectSeeds[(i + sourceIndex * 3) % projectSeeds.length];
+            const suffix = i < projectSeeds.length ? '' : `（${String(Math.floor(i / projectSeeds.length) + 1).padStart(2, '0')}）`;
+            rows.push({
+              id: `${meta.code}-2026-${String(i + 1).padStart(3, '0')}`,
+              number: `HFYC-${meta.code}-${String(2026000 + i + 1).padStart(7, '0')}`,
+              name: `${baseName}${suffix}`,
+              source: meta.name,
+              sourceIndex,
+              accessTime: dateAt(i + 1, sourceIndex * 2),
+              sequence: globalIndex,
+              flowFailure: meta.name === '历史数据导入' && i === 2
+            });
+          }
+        });
+        return rows;
+      };
+      const projects = makeProjects();
+      const state = { keyword: '', source: '全部', page: 1, pageSize: 5 };
+      const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      const sourceByName = name => sourceMeta.find(item => item.name === name);
+      const getFilteredProjects = () => projects.filter(item => {
+        const matchesSource = state.source === '全部' || item.source === state.source;
+        const key = state.keyword.trim().toLowerCase();
+        const matchesKeyword = !key || item.name.toLowerCase().includes(key) || item.number.toLowerCase().includes(key);
+        return matchesSource && matchesKeyword;
+      });
+      const pageCount = rows => Math.max(1, Math.ceil(rows.length / state.pageSize));
+      const visibleRows = () => {
+        const rows = getFilteredProjects();
+        state.page = Math.min(state.page, pageCount(rows));
+        return rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+      };
+      const makeRing = (items, total, interactive = false) => {
+        const circumference = 427.26;
+        let previous = 0;
+        return `<svg viewBox="0 0 180 180" aria-label="环形统计图" role="img"><circle cx="90" cy="90" r="68" fill="none" stroke="#edf2f0" stroke-width="28"></circle>${items.map(item => {
+          const length = Number((item.count / total * circumference).toFixed(2));
+          const segment = `<circle class="${interactive ? 'asset-source-segment' : ''}" ${interactive ? `data-source-segment="${safe(item.name)}"` : ''} cx="90" cy="90" r="68" fill="none" stroke="${item.color}" stroke-width="28" stroke-linecap="butt" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-previous}" transform="rotate(-90 90 90)"></circle>`;
+          previous += length;
+          return segment;
+        }).join('')}</svg>`;
+      };
+      const metric = (label, value, icon) => `<article class="asset-viz-metric"><div><span>${label}</span><strong>${value}</strong><i class="asset-viz-spark"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div><em>${icon}</em></article>`;
+      const smallChart = (title, data, options = {}) => {
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        return `<section class="asset-viz-chart"><div class="asset-viz-chart-title">${title}</div><div class="asset-viz-chart-content"><div class="asset-viz-ring">${makeRing(data, total)}<span>${options.center || ''}</span></div><ul class="asset-viz-legend">${data.slice(0, 6).map(item => `<li><i style="background:${item.color}"></i><span title="${safe(item.name)}">${safe(item.name)}</span><b>${item.count}${options.unit || '个'}</b></li>`).join('')}</ul></div></section>`;
+      };
+      const baselineStatistics = () => {
+        const business = [
+          { name: '其他', count: 84, color: '#25bdb7' }, { name: '工程设计', count: 67, color: '#42a3eb' },
+          { name: '全过程咨询', count: 9, color: '#327ddd' }, { name: '施工总承包', count: 18, color: '#f0b258' },
+          { name: '技术审查', count: 8, color: '#e57858' }, { name: '烟叶收购站点', count: 17, color: '#4cd9a0' }
+        ];
+        const types = [
+          { name: '设计类', count: 76, color: '#53d2e6' }, { name: '其他', count: 48, color: '#ea7551' },
+          { name: 'EPC', count: 27, color: '#f0ab52' }, { name: '技术监督类', count: 25, color: '#4dbc72' },
+          { name: '全过程咨询', count: 18, color: '#6889df' }, { name: '科研创新', count: 9, color: '#9c68cd' }
+        ];
+        const dataTypes = [
+          { name: '模型数据', count: 1231, color: '#25bdb7' }, { name: '图纸资料', count: 103, color: '#42a3eb' },
+          { name: '图片资料', count: 36, color: '#327ddd' }, { name: '其他', count: 90, color: '#f0b258' }
+        ];
+        const formats = [
+          { name: 'ifc', count: 1056, color: '#25bdb7' }, { name: 'dwg', count: 23, color: '#42a3eb' },
+          { name: 'rvt', count: 142, color: '#327ddd' }, { name: 'stp', count: 0, color: '#f0b258' },
+          { name: 'pmodel', count: 6, color: '#e57858' }, { name: 'dgn', count: 4, color: '#4cd9a0' }
+        ];
+        return `<section class="asset-viz-overview"><div class="asset-viz-section-label">整体项目情况</div><div class="asset-viz-metrics">${metric('项目数量（个）', '203', '▤')}${metric('建筑面积（万㎡）', '715358805.58', '▧')}${metric('单体数量（个）', '439', '◈')}${metric('构件数量（个）', '43604094', '◆')}${metric('模型文件数量（个）', '1465', '↔')}</div></section><div class="asset-viz-chart-grid">${smallChart('业务类型统计', business)}${smallChart('项目类型统计', types)}${smallChart('数据类型统计', dataTypes)}${smallChart('模型格式统计', formats, { unit: '个' })}</div><section class="asset-viz-usage-grid"><article><div class="asset-viz-section-label">模型下载数量</div><div class="asset-viz-usage-body"><b>1,286</b><span>近 30 日下载次数</span><div class="asset-viz-bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:43%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:52%"></i><i style="height:76%"></i></div></div></article><article><div class="asset-viz-section-label">项目发布数量</div><div class="asset-viz-usage-body"><b>126</b><span>已发布项目数量</span><div class="asset-viz-bars orange"><i style="height:34%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:71%"></i><i style="height:58%"></i><i style="height:84%"></i><i style="height:65%"></i><i style="height:79%"></i></div></div></article><article><div class="asset-viz-section-label">项目数据应用情况</div><div class="asset-viz-application"><p><span>项目模型浏览</span><b>356 次</b></p><p><span>项目数据查询</span><b>278 次</b></p><p><span>数据成果下载</span><b>126 次</b></p></div></article><article><div class="asset-viz-section-label">服务数据应用情况</div><div class="asset-viz-application"><p><span>数据共享服务</span><b>86 次</b></p><p><span>模型轻量化服务</span><b>54 次</b></p><p><span>标准字典服务</span><b>37 次</b></p></div></article></section>`;
+      };
+      const sourceStatistic = () => `<section class="asset-source-section"><div class="asset-source-section-head"><div class="asset-viz-section-label">项目数据来源管理</div></div><div class="asset-source-layout"><section class="asset-source-card asset-source-chart-card"><h3>项目来源统计</h3><div class="asset-source-ring-box">${makeRing(sourceMeta, 203, true)}<div class="asset-source-center"><b>203</b><span>项目总数</span></div><div class="asset-source-tooltip" data-source-tooltip hidden></div></div><ul class="asset-source-legend">${sourceMeta.map(item => `<li><button type="button" data-source-legend="${safe(item.name)}"><i style="background:${item.color}"></i><span>${item.name}</span><b>${item.count} 个</b><em>${item.percent}</em></button></li>`).join('')}</ul><p class="asset-source-hint">点击来源分类可筛选右侧项目列表</p></section><section class="asset-source-card asset-source-list-card"><div class="asset-source-list-head"><h3>项目数据来源</h3><span>共 ${getFilteredProjects().length} 个项目</span></div><div class="asset-source-filter"><label>项目名称<input class="input" data-source-keyword value="${safe(state.keyword)}" placeholder="请输入项目名称"></label><label>项目来源<select class="select" data-source-select>${['全部', ...sourceMeta.map(item => item.name)].map(item => `<option ${state.source === item ? 'selected' : ''}>${item}</option>`).join('')}</select></label><button class="btn primary" type="button" data-source-query>查询</button><button class="btn light" type="button" data-source-reset>重置</button></div><div class="asset-source-table-wrap"><table class="asset-source-table"><thead><tr><th>序号</th><th>项目名称</th><th>项目来源</th><th>接入时间</th><th>操作</th></tr></thead><tbody>${renderSourceRows()}</tbody></table></div>${renderSourcePager()}</section></div></section>`;
+      const renderSourceRows = () => {
+        const allRows = getFilteredProjects();
+        const rows = visibleRows();
+        if (!allRows.length) return '<tr><td colspan="5" class="asset-source-empty">暂无符合条件的项目</td></tr>';
+        return rows.map((item, index) => `<tr><td>${(state.page - 1) * state.pageSize + index + 1}</td><td title="${safe(item.name)}">${safe(item.name)}</td><td><span class="asset-source-type ${item.sourceIndex === 0 ? 'created' : item.sourceIndex === 1 ? 'synced' : 'imported'}">${item.source}</span></td><td>${item.accessTime}</td><td><button class="link" type="button" data-source-trace="${item.id}">来源追溯</button></td></tr>`).join('');
+      };
+      const renderSourcePager = () => {
+        const rows = getFilteredProjects();
+        const totalPages = pageCount(rows);
+        const start = rows.length ? (state.page - 1) * state.pageSize + 1 : 0;
+        const end = Math.min(state.page * state.pageSize, rows.length);
+        const numbers = [];
+        const beginning = Math.max(1, state.page - 1);
+        const ending = Math.min(totalPages, state.page + 1);
+        if (beginning > 1) numbers.push(1);
+        if (beginning > 2) numbers.push('…');
+        for (let i = beginning; i <= ending; i += 1) numbers.push(i);
+        if (ending < totalPages - 1) numbers.push('…');
+        if (ending < totalPages) numbers.push(totalPages);
+        return `<div class="asset-source-pager"><span>显示 ${start}-${end} 条，共 ${rows.length} 条</span><button type="button" data-source-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>上一页</button>${numbers.map(item => item === '…' ? '<i>…</i>' : `<button type="button" class="${state.page === item ? 'active' : ''}" data-source-page="${item}">${item}</button>`).join('')}<button type="button" data-source-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''}>下一页</button></div>`;
+      };
+      const render = () => { page.innerHTML = `<div class="asset-viz-shell">${baselineStatistics()}${sourceStatistic()}</div>`; wireRingHover(); };
+      const setAssetMenus = () => {
+        const secondary = document.getElementById('secondarySide');
+        if (!secondary) return;
+        secondary.innerHTML = '<button class="sub-btn" type="button" data-open-asset-catalog><span class="sub-icon">◩</span>数据资产目录</button><button class="sub-btn" type="button" data-open-asset-stats-page><span class="sub-icon">◩</span>入库数据统计</button><button class="sub-btn active" type="button" data-open-asset-visualization><span class="sub-icon">◩</span>数据可视化统计</button><button class="sub-btn" type="button"><span class="sub-icon">◩</span>资产全览图</button>';
+      };
+      const show = () => {
+        document.querySelectorAll('.page').forEach(item => item.classList.remove('active'));
+        page.classList.add('active');
+        document.querySelector('.layout')?.classList.remove('homepage-mode');
+        if (typeof renderMenu === 'function') renderMenu('data');
+        document.querySelectorAll('.top-btn').forEach(button => button.classList.toggle('active', button.dataset.top === 'data'));
+        document.querySelectorAll('#primarySide .primary-item').forEach(item => item.classList.toggle('active', item.textContent.includes('数据资产')));
+        setAssetMenus();
+        const crumb = document.getElementById('breadcrumb'); if (crumb) crumb.textContent = '项目数据管理 / 数据资产全览 / 数据可视化统计';
+        render();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      };
+      window.openAssetVisualizationStatistics = show;
+      if (location.hash === '#asset-visualization') window.addEventListener('load', () => setTimeout(show, 0));
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-mask asset-source-trace-mask';
+      modal.id = 'assetSourceTraceModal';
+      modal.innerHTML = '<div class="modal asset-source-trace-modal"><div class="modal-head">项目来源追溯<button class="modal-close" type="button" data-source-trace-close>×</button></div><div class="modal-body" data-source-trace-body></div><div class="modal-foot"><button class="btn light" type="button" data-source-trace-close>关闭</button></div></div>';
+      document.body.appendChild(modal);
+      const getFlow = item => {
+        const steps = item.source === '平台创建'
+          ? [['项目创建', item.accessTime], ['数据保存', '2026-08-19 10:22'], ['创建完成', '2026-08-19 10:23']]
+          : item.source === '外部系统同步'
+            ? [['外部数据接收', item.accessTime], ['数据同步处理', '2026-08-20 09:38'], ['项目数据入库', '2026-08-20 09:41']]
+            : [['历史文件接收', item.accessTime], ['数据解析处理', '2026-08-21 15:14'], ['项目数据入库', '2026-08-21 15:19']];
+        if (item.flowFailure) steps.splice(2, 0, ['数据解析处理', '2026-08-21 15:16', '失败', '文件内部分模型属性缺失，补齐后已重新处理。']);
+        return steps.map((step, index) => `<div class="asset-trace-step ${step[2] === '失败' ? 'failed' : ''}"><i></i><div><b>${step[0]}</b><time>${step[1]}</time>${step[2] === '失败' ? `<span class="asset-trace-status failed">失败</span><p>失败原因：${step[3]}</p>` : `<span class="asset-trace-status">成功</span>`}</div></div>`).join('');
+      };
+      const openTrace = id => {
+        const item = projects.find(row => row.id === id); if (!item) return;
+        const detail = sourceDetail[item.source](item.sequence);
+        modal.querySelector('[data-source-trace-body]').innerHTML = `<section class="asset-trace-basic"><h3>来源基本信息</h3><dl><dt>项目名称</dt><dd>${safe(item.name)}</dd><dt>项目编号</dt><dd>${item.number}</dd><dt>项目来源</dt><dd>${item.source}</dd><dt>具体来源</dt><dd>${safe(detail.specific)}</dd><dt>原始数据标识</dt><dd>${detail.raw}</dd><dt>接入时间</dt><dd>${item.accessTime}</dd><dt>接入状态</dt><dd><span class="asset-trace-success">${detail.status}</span></dd></dl></section><section class="asset-trace-history"><h3>数据流转记录</h3><div class="asset-trace-timeline">${getFlow(item)}</div></section>`;
+        modal.classList.add('open');
+      };
+      const wireRingHover = () => {
+        const tooltip = page.querySelector('[data-source-tooltip]');
+        if (!tooltip) return;
+        page.querySelectorAll('[data-source-segment]').forEach(segment => {
+          const meta = sourceByName(segment.dataset.sourceSegment);
+          segment.addEventListener('mouseenter', () => { tooltip.innerHTML = `<b>${meta.name}</b><span>${meta.count} 个项目　${meta.percent}</span>`; tooltip.hidden = false; });
+          segment.addEventListener('mouseleave', () => { tooltip.hidden = true; });
+          segment.addEventListener('click', () => { state.source = meta.name; state.page = 1; render(); });
+        });
+      };
+
+      page.addEventListener('click', event => {
+        const legend = event.target.closest('[data-source-legend]');
+        if (legend) { state.source = legend.dataset.sourceLegend; state.page = 1; render(); return; }
+        if (event.target.closest('[data-source-query]')) {
+          state.keyword = page.querySelector('[data-source-keyword]')?.value.trim() || '';
+          state.source = page.querySelector('[data-source-select]')?.value || '全部';
+          state.page = 1; render(); return;
+        }
+        if (event.target.closest('[data-source-reset]')) { state.keyword = ''; state.source = '全部'; state.page = 1; render(); return; }
+        const pager = event.target.closest('[data-source-page]');
+        if (pager && !pager.disabled) { state.page = Number(pager.dataset.sourcePage); render(); return; }
+        const trace = event.target.closest('[data-source-trace]');
+        if (trace) openTrace(trace.dataset.sourceTrace);
+      });
+      page.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && event.target.matches('[data-source-keyword]')) {
+          event.preventDefault();
+          page.querySelector('[data-source-query]')?.click();
+        }
+      });
+      modal.addEventListener('click', event => { if (event.target === modal || event.target.closest('[data-source-trace-close]')) modal.classList.remove('open'); });
+      document.addEventListener('click', event => {
+        const target = event.target.closest('[data-open-asset-visualization]');
+        const isVisualizationMenu = target || event.target.closest('#secondarySide .sub-btn')?.textContent.trim().includes('数据可视化统计');
+        if (!isVisualizationMenu) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        show();
+      }, true);
+
+      const style = document.createElement('style');
+      style.textContent = `
+        .asset-visualization-page{min-height:0!important;height:auto!important;padding:0!important;background:#e6f3e8!important;overflow:visible!important}
+        .asset-viz-shell{margin:0;padding:0 12px 24px;background:#e6f3e8;box-sizing:border-box}
+        .asset-viz-overview,.asset-viz-chart,.asset-viz-usage-grid>article,.asset-source-card{background:#fff;border:1px solid #e7eee9;border-radius:2px}
+        .asset-viz-overview{padding:16px 22px 20px}.asset-viz-section-label{display:inline-block;padding:6px 10px;border:1px solid #e4e8e5;background:#fbfcfb;color:#45554c;font-size:13px;font-weight:500;line-height:1}
+        .asset-viz-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:21px}.asset-viz-metric{display:flex;justify-content:space-between;min-width:0;padding:0 24px;border-right:1px solid #edf0ee}.asset-viz-metric:first-child{padding-left:2px}.asset-viz-metric:last-child{padding-right:2px;border-right:0}.asset-viz-metric span{display:block;color:#28372f;font-size:16px}.asset-viz-metric strong{display:block;margin:7px 0 10px;color:#24272b;font-size:30px;font-weight:500;line-height:1}.asset-viz-metric em{display:grid;flex:none;place-items:center;width:42px;height:42px;margin-left:8px;background:#eaf1ff;color:#3785ed;font-size:21px;font-style:normal}.asset-viz-spark{display:flex;align-items:flex-end;gap:4px;height:17px}.asset-viz-spark b{display:block;width:4px;background:#4191f3}.asset-viz-spark b:nth-child(1){height:10px}.asset-viz-spark b:nth-child(2){height:15px}.asset-viz-spark b:nth-child(3){height:12px}.asset-viz-spark b:nth-child(4){height:17px}.asset-viz-spark b:nth-child(5){height:13px}.asset-viz-spark b:nth-child(6){height:9px}.asset-viz-spark b:nth-child(7){height:11px}.asset-viz-spark b:nth-child(8){height:7px}.asset-viz-spark b:nth-child(9){height:9px}.asset-viz-spark b:nth-child(10){height:6px}
+        .asset-viz-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.asset-viz-chart{min-height:255px;padding:15px 20px}.asset-viz-chart-content{display:flex;align-items:center;justify-content:center;gap:48px;min-height:205px}.asset-viz-chart .asset-viz-section-label{margin:0}.asset-viz-chart-title{display:inline-block;padding:6px 10px;border:1px solid #e4e8e5;background:#fbfcfb;color:#45554c;font-size:13px;line-height:1}.asset-viz-ring{position:relative;width:190px;height:190px;flex:none}.asset-viz-ring svg{display:block;width:100%;height:100%}.asset-viz-ring>span{position:absolute;inset:0;display:grid;place-items:center;color:#7d8981;font-size:12px}.asset-viz-legend{width:190px;margin:0;padding:0;list-style:none}.asset-viz-legend li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:26px;color:#77827c;font-size:12px}.asset-viz-legend i{width:9px;height:6px;border-radius:1px}.asset-viz-legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asset-viz-legend b{color:#69756d;font-size:12px;font-weight:400}
+        .asset-viz-usage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}.asset-viz-usage-grid>article{min-height:178px;padding:15px 18px}.asset-viz-usage-body b{display:inline-block;margin:14px 7px 0 0;color:#2d3832;font-size:26px;font-weight:500}.asset-viz-usage-body>span{color:#8a958e;font-size:12px}.asset-viz-bars{display:flex;align-items:flex-end;gap:7px;height:61px;margin-top:14px;padding:0 4px;border-bottom:1px solid #e5ece7}.asset-viz-bars i{display:block;flex:1;min-width:7px;background:#3e92e6}.asset-viz-bars.orange i{background:#e4a34a}.asset-viz-application{margin-top:8px}.asset-viz-application p{display:flex;justify-content:space-between;align-items:center;margin:0;padding:10px 0;border-bottom:1px solid #edf1ee;color:#738078;font-size:12px}.asset-viz-application p:last-child{border-bottom:0}.asset-viz-application b{color:#3d4d43;font-size:13px;font-weight:500}
+        .asset-source-section{margin-top:16px;padding:16px 18px 18px;background:#fff;border:1px solid #e2ebe5}.asset-source-section-head{margin-bottom:14px}.asset-source-layout{display:grid;grid-template-columns:minmax(285px,30fr) minmax(620px,70fr);gap:16px;align-items:stretch}.asset-source-card{min-height:366px;padding:0}.asset-source-card h3{margin:0;color:#3d4d44;font-size:14px;font-weight:600}.asset-source-chart-card{position:relative;padding:16px 18px}.asset-source-ring-box{position:relative;width:194px;height:194px;margin:14px auto 10px}.asset-source-ring-box svg{display:block;width:100%;height:100%}.asset-source-segment{cursor:pointer;transition:opacity .16s}.asset-source-segment:hover{opacity:.78}.asset-source-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;pointer-events:none}.asset-source-center b{color:#36433c;font-size:24px;font-weight:500;line-height:1}.asset-source-center span{margin-top:6px;color:#8b968f;font-size:12px}.asset-source-tooltip{position:absolute;z-index:2;top:54px;left:100%;width:166px;padding:8px 10px;border:1px solid #dce7e0;background:#fff;box-shadow:0 3px 10px rgba(46,75,58,.14);color:#53645a;font-size:12px;pointer-events:none}.asset-source-tooltip b{display:block;margin-bottom:4px;color:#35463b;font-weight:600}.asset-source-tooltip span{color:#748077}.asset-source-legend{margin:5px auto 0;padding:0;list-style:none;max-width:255px}.asset-source-legend li+li{margin-top:4px}.asset-source-legend button{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:7px;width:100%;padding:5px 4px;border:0;background:transparent;color:#647168;text-align:left;cursor:pointer;font-size:12px}.asset-source-legend button:hover{background:#f4f8f5}.asset-source-legend i{width:8px;height:8px}.asset-source-legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asset-source-legend b{color:#45564c;font-weight:500}.asset-source-legend em{min-width:44px;color:#87928b;font-style:normal;text-align:right}.asset-source-hint{margin:8px 0 0;color:#98a29c;font-size:11px;text-align:center}
+        .asset-source-list-card{min-width:0}.asset-source-list-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px 10px}.asset-source-list-head span{color:#89958d;font-size:12px}.asset-source-filter{display:flex;align-items:center;gap:10px;padding:0 17px 12px;border-bottom:1px solid #edf1ee}.asset-source-filter label{display:flex;align-items:center;gap:7px;color:#607066;font-size:12px;white-space:nowrap}.asset-source-filter .input{width:180px;height:31px;min-width:0;font-size:12px}.asset-source-filter .select{width:142px;height:31px;min-width:0;font-size:12px}.asset-source-filter .btn{height:31px;padding:0 12px;font-size:12px}.asset-source-table-wrap{padding:0 17px}.asset-source-table{width:100%;border-collapse:collapse;table-layout:fixed}.asset-source-table th{height:36px;padding:0 10px;background:#f4f7f5;color:#66746b;text-align:left;font-size:12px;font-weight:500}.asset-source-table td{height:43px;padding:0 10px;border-bottom:1px solid #edf1ee;color:#4c5951;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.asset-source-table th:nth-child(1){width:60px}.asset-source-table th:nth-child(2){width:auto}.asset-source-table th:nth-child(3){width:112px}.asset-source-table th:nth-child(4){width:135px}.asset-source-table th:nth-child(5){width:82px}.asset-source-table .link{font-size:12px}.asset-source-type{padding:2px 6px;border-radius:2px;font-size:11px}.asset-source-type.created{background:#e4f5f1;color:#268f89}.asset-source-type.synced{background:#e9f3ff;color:#377cc0}.asset-source-type.imported{background:#fff3e4;color:#a56e27}.asset-source-empty{text-align:center;color:#939c96!important}.asset-source-pager{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-height:48px;padding:0 17px;color:#7f8b84;font-size:12px}.asset-source-pager>span{margin-right:auto}.asset-source-pager button{height:25px;min-width:26px;padding:0 7px;border:1px solid #dce5df;background:#fff;color:#617069;cursor:pointer;font-size:12px}.asset-source-pager button.active{border-color:#2c8054;background:#eaf5ee;color:#247447}.asset-source-pager button:disabled{color:#c3cbc6;cursor:not-allowed}.asset-source-pager i{padding:0 2px;color:#98a39c;font-style:normal}
+        .asset-source-trace-modal{width:650px}.asset-source-trace-modal .modal-body{padding:18px 22px}.asset-trace-basic h3,.asset-trace-history h3{margin:0 0 11px;padding-left:8px;border-left:3px solid #2e8054;color:#3c4d42;font-size:14px}.asset-trace-basic dl{display:grid;grid-template-columns:110px minmax(0,1fr) 110px minmax(0,1fr);margin:0;border-top:1px solid #e5ece7;border-left:1px solid #e5ece7}.asset-trace-basic dt,.asset-trace-basic dd{min-height:39px;margin:0;padding:10px 11px;border-right:1px solid #e5ece7;border-bottom:1px solid #e5ece7;font-size:12px;line-height:1.45}.asset-trace-basic dt{background:#f7f9f8;color:#6f7d74;text-align:right}.asset-trace-basic dd{color:#46554c;word-break:break-word}.asset-trace-success{color:#278052}.asset-trace-history{margin-top:20px}.asset-trace-timeline{padding:1px 0 0 9px}.asset-trace-step{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:0 0 16px}.asset-trace-step:not(:last-child):before{position:absolute;left:5px;top:11px;bottom:0;width:1px;background:#dce7df;content:''}.asset-trace-step>i{position:relative;z-index:1;width:11px;height:11px;margin-top:2px;border:2px solid #fff;border-radius:50%;background:#2d9a61;box-shadow:0 0 0 1px #a7d7b8}.asset-trace-step b{display:inline-block;margin-right:10px;color:#45544a;font-size:13px}.asset-trace-step time{margin-right:9px;color:#909a94;font-size:12px}.asset-trace-status{color:#2b8a57;font-size:12px}.asset-trace-step p{margin:4px 0 0;color:#bb5c51;font-size:12px;line-height:1.5}.asset-trace-step.failed>i{background:#d65c53;box-shadow:0 0 0 1px #edc0bc}.asset-trace-status.failed{color:#cf5c53}
+        @media(max-width:1200px){.asset-viz-metric{padding:0 13px}.asset-viz-metric span{font-size:14px}.asset-viz-metric strong{font-size:24px}.asset-viz-chart-content{gap:22px}.asset-source-layout{grid-template-columns:330px minmax(580px,1fr)}.asset-source-filter{flex-wrap:wrap}.asset-source-tooltip{left:70%}}
+      `;
+      document.head.appendChild(style);
+    })();
+  </script>
 </body>
 </html>
