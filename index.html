@@ -8410,9 +8410,9 @@
         '蜀山区烟草业务用房项目', '经开区卷烟配送站建设项目', '合肥烟草数据中心机房改造项目'
       ];
       const sourceDetail = {
-        '平台创建': index => ({ specific: '本平台', raw: `HF-BIM-${String(2026001 + index).padStart(7, '0')}`, status: '创建成功' }),
-        '外部系统同步': index => ({ specific: index % 2 ? '外部业务系统 A（模拟）' : '外部业务系统 B（模拟）', raw: `EXT-PRJ-${String(80000 + index)}`, status: '同步成功' }),
-        '历史数据导入': index => ({ specific: `历史项目资料导入包_${String(index).padStart(3, '0')}.zip`, raw: `IMP-2026-${String(3000 + index)}`, status: '导入成功' })
+        '平台创建': () => ({ specific: '本平台', status: '创建成功' }),
+        '外部系统同步': index => ({ specific: index % 2 ? '外部业务系统 A（模拟）' : '外部业务系统 B（模拟）', status: '同步成功' }),
+        '历史数据导入': index => ({ specific: `历史项目资料导入包_${String(index).padStart(3, '0')}.zip`, status: '导入成功' })
       };
       const dateAt = (index, typeOffset) => {
         const month = String((index + typeOffset) % 8 + 1).padStart(2, '0');
@@ -8554,7 +8554,7 @@
       const openTrace = id => {
         const item = projects.find(row => row.id === id); if (!item) return;
         const detail = sourceDetail[item.source](item.sequence);
-        modal.querySelector('[data-source-trace-body]').innerHTML = `<section class="asset-trace-basic"><h3>来源基本信息</h3><dl><dt>项目名称</dt><dd>${safe(item.name)}</dd><dt>项目编号</dt><dd>${item.number}</dd><dt>项目来源</dt><dd>${item.source}</dd><dt>具体来源</dt><dd>${safe(detail.specific)}</dd><dt>原始数据标识</dt><dd>${detail.raw}</dd><dt>接入时间</dt><dd>${item.accessTime}</dd><dt>接入状态</dt><dd><span class="asset-trace-success">${detail.status}</span></dd></dl></section><section class="asset-trace-history"><h3>数据流转记录</h3><div class="asset-trace-timeline">${getFlow(item)}</div></section>`;
+        modal.querySelector('[data-source-trace-body]').innerHTML = `<section class="asset-trace-basic"><h3>来源基本信息</h3><dl><dt>项目名称</dt><dd>${safe(item.name)}</dd><dt>项目编号</dt><dd>${item.number}</dd><dt>项目来源</dt><dd>${item.source}</dd><dt>具体来源</dt><dd>${safe(detail.specific)}</dd><dt>接入时间</dt><dd>${item.accessTime}</dd><dt>接入状态</dt><dd><span class="asset-trace-success">${detail.status}</span></dd></dl></section><section class="asset-trace-history"><h3>数据流转记录</h3><div class="asset-trace-timeline">${getFlow(item)}</div></section>`;
         modal.classList.add('open');
       };
       const wireRingHover = () => {
