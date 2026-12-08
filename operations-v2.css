@@ -393,3 +393,103 @@ button:disabled{cursor:not-allowed!important;opacity:.42;filter:grayscale(1)}
 #scene[data-scene="energy"] .overall-room-marker:nth-of-type(5){left:59%!important;top:58%!important}
 #scene[data-scene="energy"] .overall-room-marker:nth-of-type(6){left:65%!important;top:20%!important}
 .monitor-table-wrap{overflow:auto;margin-top:16px}.monitor-table{width:100%;border-collapse:collapse;font-size:12px;color:#c6dfed}.monitor-table th{padding:12px 8px;text-align:left;background:#173e54;white-space:nowrap}.monitor-table td{padding:30px 8px;text-align:center;border-bottom:1px solid #31556b;color:#91b3c5}
+
+/* 2026-12-03 review: scoped adjustments to the existing operation prototype. */
+.solar-primary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:1px 0 14px;border-bottom:1px solid #64809340}
+.solar-primary-grid>div{min-width:0;padding:11px 10px 9px;border:1px solid #467c915c;border-radius:5px;background:#143b5066}
+.solar-primary-grid>div>span,.solar-compact-period span,.solar-cumulative>span{display:block;font-size:12px;line-height:1.5;color:#a9c4d1}
+.solar-primary-grid strong{display:block;margin-top:8px;color:#42edee;font-size:clamp(22px,1.65vw,32px);font-weight:500;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.solar-primary-grid strong small,.solar-compact-period strong small,.solar-cumulative strong small{color:#9abac9;font-size:10px;font-weight:400}
+.solar-compact-period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid #64809340}
+.solar-compact-period>div{min-width:0;padding-right:5px;border-right:1px solid #64809340}
+.solar-compact-period>div:last-child{border:0;padding-right:0}
+.solar-compact-period strong{display:block;margin-top:7px;color:#eaf8ff;font-size:clamp(12px,.9vw,17px);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.solar-compact-period strong small{display:block;margin-top:4px}
+.solar-cumulative{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:13px}
+.solar-cumulative strong{font-size:clamp(19px,1.45vw,26px);color:#42edee;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.solar-detail-close{margin-left:auto;width:28px;height:28px;line-height:1;border:1px solid #47708680;border-radius:4px;background:#183b51;color:#d3ecf5;font-size:21px}
+.solar-expanded-card{z-index:5;top:50%;width:clamp(300px,28vw,460px);animation:solarExpand .18s ease-out}
+@keyframes solarExpand{from{opacity:.6;transform:translate(-50%,-50%) scale(.65)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#scene[data-scene="solar"][data-unit] .solar-campus-image{object-fit:contain;object-position:center;transform:translate(-7%,2%) scale(.9)}
+#scene[data-scene="solar"][data-unit] .solar-marker{min-width:164px;padding:8px 10px;background:#113749e8;box-shadow:0 3px 10px #0005}
+#scene[data-scene="solar"][data-unit] .marker-b{left:33.5%;top:20%}
+#scene[data-scene="solar"][data-unit] .marker-a{left:55%;top:27%}
+#scene[data-scene="solar"][data-unit] .marker-curtain{left:55%;top:70%}
+.floor-section-frame{height:min(83%,44vw);box-shadow:none}
+.section-model-pending{font-size:11px;color:#b9cee0;white-space:normal}
+.central-control{position:absolute;z-index:5;right:3%;top:15%;width:clamp(330px,25vw,440px);max-height:77%;overflow:auto;padding:16px;border:1px solid #477086b0;border-radius:8px;background:linear-gradient(125deg,#102c43f5,#142f47f0);box-shadow:0 8px 24px #0005;backdrop-filter:blur(9px)}
+.central-control header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #64809355}
+.central-control h2{margin:0;font-size:16px;font-weight:600;color:#e7f7ff}
+.central-control header button{border:0;background:none;color:#76c5d3;font-size:12px;padding:4px}
+.central-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:#9ab8cb;font-size:12px}
+.central-caption span{color:#b7ccda;font-size:10px}
+.central-grid{display:grid;grid-template-columns:minmax(94px,40%) minmax(0,1fr);gap:12px;min-height:0}
+.central-room-list{display:flex;flex-direction:column;gap:5px;max-height:clamp(200px,43vh,390px);overflow-y:auto;padding-right:5px;border-right:1px solid #617e9233;scrollbar-width:thin;scrollbar-color:#37667b transparent}
+.central-room-list button{flex:none;text-align:left;padding:9px 8px;color:#b8cede;background:#18384d;border:1px solid #46657b50;border-radius:4px;font-size:12px}
+.central-room-list button[aria-pressed="true"]{color:#5cf4f1;border-color:#20c5d6;background:#155269}
+.central-devices{min-width:0}
+.central-devices h3{margin:0 0 11px;padding:4px 0;font-size:15px;font-weight:600}
+.central-devices section{margin-bottom:10px;padding:10px 9px;border:1px solid #48789075;background:#102c40a6;border-radius:5px}
+.central-device-title{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.central-device-title b{font-size:12px;font-weight:500}
+.central-device-title small{font-size:10px;color:#a9c2d3}
+.central-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.central-toggle button,.central-mode button{padding:7px 3px;background:#203e55;border:1px solid #537388;border-radius:4px;color:#bedaeb;font-size:12px}
+.central-toggle button[aria-pressed="true"],.central-mode button[aria-pressed="true"]{border-color:#24d8e0;color:#55f4ef;background:#115269}
+.central-toggle button:hover,.central-mode button:hover,.central-room-list button:hover{border-color:#25cbd6}
+.central-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.central-mode span{grid-column:1/-1;font-size:11px;color:#9ebccc}
+.central-hint{font-size:10px;line-height:1.5;color:#93aebd;margin:9px 0 0}
+.central-control.is-collapsed{width:auto;min-width:220px}
+.central-control.is-collapsed header{padding-bottom:0;border:0}
+@media(min-width:851px) and (max-width:1250px){
+  #scene[data-scene="solar"][data-unit] .solar-marker{min-width:140px;padding:6px 8px}
+  #scene[data-scene="solar"][data-unit] .marker-b{left:31%;top:18%}
+  #scene[data-scene="solar"][data-unit] .marker-a{left:52%;top:28%}
+  #scene[data-scene="solar"][data-unit] .marker-curtain{left:53%;top:68%}
+  .central-control{right:2%;width:320px}
+  #scene[data-scene="building"] .building-overall-room-layer .overall-room-marker:nth-of-type(6){left:57%!important;top:15%!important}
+  #scene[data-scene="building"] .building-overall-room-layer .overall-room-marker:nth-of-type(5){left:58%!important;top:70%!important}
+}
+@media(max-width:850px){
+  #scene[data-scene="solar"][data-unit] .solar-campus-image{object-fit:contain;transform:none;object-position:50% center}
+  #scene[data-scene="solar"][data-unit] .solar-marker{min-width:135px;position:static;flex:1}
+  .solar-expanded-card{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(90%,460px);max-height:85vh;margin:0;overflow:auto;z-index:15}
+  .solar-primary-grid strong{font-size:25px}
+  .floor-section-frame{height:auto;width:90%;aspect-ratio:2465/1280}
+  .floor-section-toolbar{min-width:0;max-width:96%;gap:8px;flex-wrap:wrap}
+  .central-control{position:relative;inset:auto;width:100%;max-height:none;margin:285px 0 12px}
+  .central-control.is-collapsed{width:100%}
+  .central-room-list{max-height:280px}
+}
+@media (prefers-reduced-motion:reduce){.solar-expanded-card{animation:none}}
+
+/* 空调面板按实际设备操作项补充：电源、温度、模式、风速。 */
+.ac-full-panel{min-width:0;color:#a9c8d9}
+.ac-full-heading,.ac-temperature{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ac-full-heading{padding-bottom:10px}
+.ac-full-heading strong{font-size:15px;font-weight:500;letter-spacing:.02em;color:#35e6ef}
+.ac-full-panel button{font:inherit;cursor:pointer;min-width:0;border:1px solid #42647e;border-radius:4px;background:#18364e;color:#c2d9e7;font-size:12px;line-height:1.25;padding:6px 5px;white-space:nowrap}
+.ac-full-panel button[aria-pressed="true"]{border-color:#25c6d5;background:#164961;color:#5ef2ed;box-shadow:inset 0 0 7px #16cde124}
+.ac-full-panel button:hover:not(:disabled){border-color:#51e3e7}
+.ac-full-panel button:disabled{opacity:.4;cursor:not-allowed}
+.ac-full-panel .ac-power{font-size:17px;width:32px;height:31px;padding:3px}
+.ac-temperature{padding:8px 9px;border-radius:4px;background:#091e36b3;margin-bottom:13px}
+.ac-temperature>div{display:flex;gap:7px}
+.ac-temperature button{width:30px;height:29px;padding:0;font-size:18px}
+.ac-temperature>strong{color:#35e6ef;font-size:24px;line-height:1;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ac-temperature>strong small{font-size:17px}
+.ac-parameter-row{display:flex;align-items:flex-start;gap:9px;margin-top:10px}
+.ac-parameter-row>span{font-size:12px;color:#adc4d4;flex:0 0 29px;padding-top:7px}
+.ac-options{flex:1;display:flex;gap:5px;flex-wrap:wrap}
+.ac-options button{flex:0 0 auto;min-width:32px;font-size:11px}
+.official-ac{padding:15px;background:linear-gradient(135deg,#12314eea,#102a45f2);border-color:#4ab6c8b0;box-shadow:0 9px 22px #00182c68;min-width:280px}
+.central-devices .ac-full-heading strong{font-size:13px}
+.central-devices .ac-temperature{padding:7px 5px}
+.central-devices .ac-temperature>strong{font-size:20px}
+.central-devices .ac-temperature button{width:25px;height:27px}
+.central-devices .ac-parameter-row{flex-direction:column;gap:5px;margin-top:10px}
+.central-devices .ac-parameter-row>span{flex:auto;padding-top:0}
+.central-devices .ac-options{width:100%;gap:5px}
+.central-devices .ac-options button{flex:1 1 28%;min-width:30px}
+@media(max-width:850px){.official-ac{min-width:0}}
