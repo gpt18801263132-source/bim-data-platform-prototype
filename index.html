@@ -2642,6 +2642,7 @@
             <div class="field"><span class="label">项目编号</span><input class="input" placeholder="请输入项目编号"></div>
             <div class="field"><span class="label">项目标签</span><select class="select"><option>请选择项目标签</option></select></div>
             <div class="field"><span class="label">项目阶段</span><select class="select"><option>请选择项目阶段</option></select></div>
+            <div class="field"><span class="label">项目来源</span><select class="select" data-project-source-filter><option value="全部来源">全部来源</option><option value="平台创建">平台创建</option><option value="外部系统同步">外部系统同步</option></select></div>
             <div style="margin-left:auto;display:flex;gap:10px;"><button class="btn primary">查询</button><button class="btn light">重置</button></div>
           </div>
           <div class="card table-card">
@@ -2651,11 +2652,11 @@
             <table>
               <thead><tr><th>序号</th><th>项目名称</th><th>项目编号</th><th>项目阶段</th><th>项目来源</th><th>入库状态</th><th>创建时间</th><th>操作</th></tr></thead>
               <tbody>
-                <tr><td>1</td><td><button class="link" type="button" data-page-to="projectPage">李琦测试00125696</button></td><td>A852</td><td>BIM4</td><td>平台创建</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-12 13:45:18</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
-                <tr><td>2</td><td><button class="link" type="button" data-page-to="projectPage">king-20260509</button></td><td>xmbh20260509</td><td>竣工阶段</td><td>外部系统同步</td><td><span class="status-tag pass">已入库</span></td><td>2026-05-09 15:26:14</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
-                <tr><td>3</td><td><button class="link" type="button" data-page-to="projectPage">空间合理性检查</button></td><td>sdffwqerqrwe</td><td>竣工阶段</td><td>平台创建</td><td><span class="status-tag reject">已驳回</span></td><td>2026-05-07 15:34:21</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
-                <tr><td>4</td><td><button class="link" type="button" data-page-to="projectPage">合标测试</button></td><td>2323</td><td>BIM5</td><td>外部系统同步</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-07 14:33:44</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
-                <tr><td>5</td><td><button class="link" type="button" data-page-to="projectPage">宝安区工人文化宫建设工程项目</button></td><td>116161</td><td>BIM5</td><td>平台创建</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-07 10:16:15</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
+                <tr data-project-source="平台创建"><td>1</td><td><button class="link" type="button" data-page-to="projectPage">李琦测试00125696</button></td><td>A852</td><td>BIM4</td><td>平台创建</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-12 13:45:18</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
+                <tr data-project-source="外部系统同步"><td>2</td><td><button class="link" type="button" data-page-to="projectPage">king-20260509</button></td><td>xmbh20260509</td><td>竣工阶段</td><td>外部系统同步</td><td><span class="status-tag pass">已入库</span></td><td>2026-05-09 15:26:14</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
+                <tr data-project-source="平台创建"><td>3</td><td><button class="link" type="button" data-page-to="projectPage">空间合理性检查</button></td><td>sdffwqerqrwe</td><td>竣工阶段</td><td>平台创建</td><td><span class="status-tag reject">已驳回</span></td><td>2026-05-07 15:34:21</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
+                <tr data-project-source="外部系统同步"><td>4</td><td><button class="link" type="button" data-page-to="projectPage">合标测试</button></td><td>2323</td><td>BIM5</td><td>外部系统同步</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-07 14:33:44</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
+                <tr data-project-source="平台创建"><td>5</td><td><button class="link" type="button" data-page-to="projectPage">宝安区工人文化宫建设工程项目</button></td><td>116161</td><td>BIM5</td><td>平台创建</td><td><span class="status-tag wait">待审批</span></td><td>2026-05-07 10:16:15</td><td><button class="link" data-page-to="projectPage">查看</button><button class="link">项目信息</button><button class="link">删除</button><button class="link">更多</button></td></tr>
               </tbody>
             </table>
             <div class="pager"><span class="pagebox muted">‹</span><span class="pagebox active">1</span><span class="pagebox">2</span><span class="pagebox">3</span><span class="pagebox">4</span><span class="pagebox">5</span><span class="pagebox">6</span><span class="pagebox">...</span><span class="pagebox">10</span><span class="pagebox">›</span></div>
@@ -6175,6 +6176,8 @@
         });
       }
       document.addEventListener('change', event => {
+        const sourceSelect = event.target.closest('[data-project-source-filter]');
+        if (sourceSelect) projectList?.querySelectorAll('table tbody tr').forEach(row => { row.hidden = sourceSelect.value !== '全部来源' && row.dataset.projectSource !== sourceSelect.value; });
         const select = event.target.closest('[data-project-standard-filter]'); if (!select) return;
         projectList?.querySelectorAll('table tbody tr').forEach(row => { row.hidden = select.value !== '全部标准' && row.dataset.currentStandard !== select.value; });
       });
