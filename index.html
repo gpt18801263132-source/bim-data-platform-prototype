@@ -7777,17 +7777,26 @@
       const shell = (title,description,content,action='') => `<section class="console-page minimal-console-page"><div class="console-head"><div><h2>${title}</h2></div>${action}</div>${content}</section>`;
       const tickets = () => shell('我的工单','统一查看 BIM 公共服务订阅申请及审批处理记录。',`<section class="console-table-card public-record-card"><div class="minimal-list-toolbar"><span>共 ${state.tickets.length} 条工单</span><div><input class="input" data-minimal-ticket-keyword placeholder="请输入关键词搜索"><select class="select" data-minimal-ticket-filter><option value="">全部状态</option><option>待审批</option><option>已同意</option><option>已撤销</option></select><button class="btn primary" type="button" data-minimal-ticket-search>搜索</button></div></div><div class="public-record-table-wrap"><table class="public-workorder-table"><thead><tr><th>序号</th><th>名称</th><th>工单编号</th><th>状态</th><th>申请人</th><th>所属单位</th><th>申请原因</th><th>申请时间</th><th>操作</th></tr></thead><tbody>${state.tickets.map((item,index) => `<tr data-minimal-ticket-row data-ticket-status="${item.status}"><td>${index + 1}</td><td>${safe(item.name)}</td><td title="${safe(item.no)}">${safe(item.no)}</td><td>${status(item.status,item.kind)}</td><td>${safe(item.applicant)}</td><td>${safe(item.dept)}</td><td>${safe(item.reason)}</td><td>${safe(item.time)}</td><td>${item.status === '待审批' ? `<button class="link" type="button" data-minimal-ticket-cancel="${item.no}">撤销申请</button><button class="link" type="button" data-minimal-ticket-approve="${item.no}">审批</button>` : ''}<button class="link" type="button" data-minimal-ticket-detail="${item.no}">详情</button></td></tr>`).join('')}</tbody></table></div></section>`);
       const subscriptions = () => shell('我的订阅','统一管理从 BIM 公共服务申请的个人订阅资源。',`<section class="console-table-card public-record-card"><div class="minimal-list-toolbar"><span>共 ${state.subscriptions.length} 条订阅</span><div><input class="input" data-minimal-sub-keyword placeholder="请输入关键词搜索"><select class="select" data-minimal-sub-type><option value="">全部资源</option><option>项目数据服务</option><option>模型质量</option><option>轻量化引擎</option><option>BIM公共服务</option></select><button class="btn primary" type="button" data-minimal-sub-search>搜索</button></div></div><div class="public-record-table-wrap"><table class="public-subscription-table"><thead><tr><th>序号</th><th>名称</th><th>状态</th><th>申请原因</th><th>申请时间</th><th>操作</th></tr></thead><tbody>${state.subscriptions.map((item,index) => `<tr data-minimal-sub-row data-sub-type="${safe(item.type)}"><td>${index + 1}</td><td>${safe(item.name)}</td><td>${status(item.status,item.kind || (item.status === '已订阅' ? 'active' : 'wait'))}</td><td>${safe(item.reason)}</td><td>${safe(item.time)}</td><td><button class="link" type="button" data-minimal-subscription-view="${index}">详情</button>${item.status === '已订阅' ? `<button class="link" type="button" data-minimal-subscription-cancel="${index}">取消订阅</button>` : item.status === '待审批' ? `<button class="link" type="button" data-minimal-subscription-cancel="${index}">撤销申请</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`);
+      const scenesPerPage = 5;
+      const sceneStrip = (pageIndex, selectedId) => {
+        const total = Math.ceil(state.sceneTypes.length / scenesPerPage);
+        const start = pageIndex * scenesPerPage;
+        const tabs = state.sceneTypes.slice(start, start + scenesPerPage).map(item =>
+          `<button class="${item.id === selectedId ? 'active' : ''}" aria-pressed="${item.id === selectedId}" type="button" data-minimal-scene-type="${safe(item.id)}" title="${safe(item.name)}"><span>${safe(item.name)}</span><small>${item.projectIds.length} 个项目</small></button>`
+        ).join('');
+        return `<div class="scene-type-tabs">${tabs}</div>${total > 1 ? `<nav class="scene-pager" aria-label="场景分页">
+          <button type="button" data-scene-page="${pageIndex-1}" aria-label="上一页场景" title="上一页" ${pageIndex === 0 ? 'disabled' : ''}>‹</button>
+          <span aria-label="第 ${pageIndex+1} 页，共 ${total} 页">${pageIndex+1}/${total}</span>
+          <button type="button" data-scene-page="${pageIndex+1}" aria-label="下一页场景" title="下一页" ${pageIndex === total-1 ? 'disabled' : ''}>›</button>
+        </nav>` : ''}`;
+      };
       const scenes = () => {
         const scene = activeScene(); const selectedIds = scene?.projectIds || [];
         const selectedProjects = state.ingestedProjects.filter(project => selectedIds.includes(project.id));
         const models = selectedProjects.flatMap(project => project.models.map(model => ({...model,project:project.name,projectId:project.id})));
         if (!scene) return shell('我的场景','按场景类型组织已入库项目，并集中查看场景内的全部子模型。','<section class="console-table-card scene-empty-state"><b>暂无场景类型</b><p>请先新增场景类型，再添加已入库项目。</p></section>','<button class="btn primary" type="button" data-minimal-scene-create>新增场景类型</button>');
         return shell('我的场景','按场景类型组织已入库项目，并集中查看场景内的全部子模型。',`
-          <section class="scene-type-strip" aria-label="场景类型">
-            <button type="button" class="scene-scroll-arrow" data-scene-scroll="-1" aria-label="向左翻看场景" title="向左翻看场景" hidden></button>
-            <div class="scene-type-tabs">${state.sceneTypes.map(item => `<button class="${item.id === scene.id ? 'active' : ''}" aria-pressed="${item.id === scene.id}" type="button" data-minimal-scene-type="${safe(item.id)}" title="${safe(item.name)}"><span>${safe(item.name)}</span><small>${item.projectIds.length} 个项目</small></button>`).join('')}</div>
-            <button type="button" class="scene-scroll-arrow" data-scene-scroll="1" aria-label="向右翻看场景" title="向右翻看场景" hidden></button>
-          </section>
+          <section class="scene-type-strip" aria-label="场景类型">${sceneStrip(Math.floor(state.sceneTypes.indexOf(scene) / scenesPerPage), scene.id)}</section>
           <section class="scene-current-head"><div><h3>${safe(scene?.name || '未命名场景')}</h3><p>${safe(scene?.description || '暂无场景描述')}</p></div><div class="scene-current-actions"><span>包含 ${selectedProjects.length} 个项目 · ${models.length} 个子模型</span><button class="btn light" type="button" data-minimal-scene-edit>编辑场景</button><button class="btn light scene-delete-button" type="button" data-minimal-scene-delete>删除场景</button></div></section>
           <section class="console-table-card scene-project-card"><div class="console-card-head"><b>场景项目</b><span>当前场景已添加的项目</span></div><table><thead><tr><th>项目名称</th><th>项目编号</th><th>项目阶段</th><th>入库时间</th><th>子模型数</th><th>操作</th></tr></thead><tbody>${selectedProjects.length ? selectedProjects.map(project => `<tr><td>${safe(project.name)}</td><td>${safe(project.no)}</td><td>${safe(project.stage)}</td><td>${safe(project.time)}</td><td>${project.models.length}</td><td><button class="link" type="button" data-minimal-scene-view-project="${project.id}">查看项目</button></td></tr>`).join('') : '<tr><td colspan="6" class="console-empty">当前场景尚未添加项目，请通过“编辑场景”进行配置</td></tr>'}</tbody></table></section>
           <section class="console-table-card scene-model-card"><div class="console-card-head"><b>子模型提取</b><span>当前场景所含项目的全部子模型</span></div><table><thead><tr><th>子模型名称</th><th>所属项目</th><th>专业</th><th>文件格式</th><th>操作</th></tr></thead><tbody>${models.length ? models.map((model,index) => `<tr><td>${safe(model.name)}</td><td>${safe(model.project)}</td><td>${safe(model.major)}</td><td>${safe(model.format)}</td><td><button class="link" type="button" data-minimal-scene-model="${index}">查看模型</button></td></tr>`).join('') : '<tr><td colspan="5" class="console-empty">当前场景尚未添加项目，暂无可提取子模型</td></tr>'}</tbody></table></section>`, '<button class="btn primary" type="button" data-minimal-scene-create>新增场景类型</button>');
@@ -7801,52 +7810,15 @@
       const apps = () => { const items = subscribedServices; const types = [...new Set(items.map(item => item.type))]; return shell('我的应用','仅展示当前用户已订阅的服务。',`<section class="my-app-market"><div class="my-app-search"><div><input class="input" data-minimal-app-keyword placeholder="搜索服务名称"><button class="btn primary" type="button" data-minimal-app-search>搜索</button></div><nav class="my-app-categories"><button class="active" type="button" data-minimal-app-type="">全部</button>${types.map(type => `<button type="button" data-minimal-app-type="${safe(type)}">${safe(type)}</button>`).join('')}</nav></div><div class="my-app-section-title"><b>已订阅服务</b><span>共 ${items.length} 项</span></div><div class="my-app-service-grid" data-minimal-app-grid>${items.map(item => `<article class="my-app-service-card" data-minimal-app-card data-app-type="${safe(item.type)}"><div class="my-app-service-icon">${serviceIcon}</div><h3>${safe(item.title)}</h3><div class="my-app-service-tags">${item.tags.map((tag,index) => `<span class="tag-${index + 1}">${safe(tag)}</span>`).join('')}<span class="tag-more">⋮</span></div><p>${safe(item.description)}</p><div class="my-app-service-foot"><span class="my-app-subscribed">✓ 已订阅</span></div></article>`).join('')}</div><div class="console-empty my-app-filter-empty" data-minimal-app-empty hidden>未找到匹配的已订阅服务</div></section>`); };
       const applyAppFilter = () => { const keyword = (page.querySelector('[data-minimal-app-keyword]')?.value || '').trim().toLowerCase(); const type = page.querySelector('[data-minimal-app-type].active')?.dataset.minimalAppType || ''; let visible = 0; page.querySelectorAll('[data-minimal-app-card]').forEach(card => { const matched = (!type || card.dataset.appType === type) && (!keyword || card.textContent.toLowerCase().includes(keyword)); card.hidden = !matched; if (matched) visible += 1; }); const empty = page.querySelector('[data-minimal-app-empty]'); if (empty) empty.hidden = visible !== 0; };
       const cart = () => shell('我的选数车','统一提交已选择的数据，提交后自动生成数据申请工单。',`<section class="console-table-card"><div class="console-cart-tip">当前共选择 <b>${state.cart.length}</b> 项数据；同一批数据仅选择一位审批人并生成一张工单。</div><table><thead><tr><th>数据名称</th><th>数据类型</th><th>所属项目</th><th>加入时间</th><th>操作</th></tr></thead><tbody>${state.cart.length ? state.cart.map((item,index) => `<tr><td>${safe(item.name)}</td><td>${safe(item.type)}</td><td>${safe(item.project)}</td><td>${safe(item.time)}</td><td><button class="console-danger" type="button" data-minimal-cart-remove="${index}">移除</button></td></tr>`).join('') : '<tr><td colspan="5" class="console-empty">选数车暂无数据</td></tr>'}</tbody></table><div class="console-cart-submit"><label>审批人</label><select class="select" data-minimal-cart-approver><option value="">请选择审批人</option><option>王处</option><option>郭处</option><option>总工</option></select><button class="btn primary" type="button" data-minimal-cart-submit ${state.cart.length ? '' : 'disabled'}>提交数据申请</button></div></section>`, '<button class="btn light" type="button" data-minimal-go-data>继续选数</button>');
-      let sceneStripObserver;
-      const mountSceneStrip = (strip, previousOffset, refocusTab) => {
-        const track = strip.querySelector('.scene-type-tabs');
-        const [back, next] = strip.querySelectorAll('[data-scene-scroll]');
-        const updateEnds = () => {
-          back.disabled = track.scrollLeft <= 1;
-          next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-        };
-        const measure = () => {
-          if (!strip.clientWidth) return;
-          // Compare against the whole strip, not the space left between the arrows.
-          const fits = track.scrollWidth <= strip.clientWidth;
-          back.hidden = next.hidden = fits;
-          updateEnds();
-        };
-        measure();
-        track.scrollLeft = previousOffset;
-        const selected = track.querySelector('.active');
-        if (selected) {
-          const box = selected.getBoundingClientRect(), view = track.getBoundingClientRect();
-          if (box.left < view.left) track.scrollLeft += box.left - view.left;
-          else if (box.right > view.right) track.scrollLeft += box.right - view.right;
-          if (refocusTab) selected.focus({preventScroll:true});
-        }
-        updateEnds();
-        track.addEventListener('scroll', updateEnds, {passive:true});
-        for (const arrow of [back, next]) arrow.addEventListener('click', () => {
-          const tabWidth = track.firstElementChild.offsetWidth;
-          const step = Math.min(track.clientWidth, Math.max(1, Math.floor(track.clientWidth / tabWidth)) * tabWidth);
-          track.scrollBy({left:Number(arrow.dataset.sceneScroll) * step, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-        });
-        sceneStripObserver = new ResizeObserver(measure);
-        sceneStripObserver.observe(strip);
-      };
       const render = active => {
-        const previousOffset = page.querySelector('.scene-type-tabs')?.scrollLeft || 0;
         const refocusTab = document.activeElement?.matches('[data-minimal-scene-type]');
-        sceneStripObserver?.disconnect();
         state.active = active || 'ticket';
         document.querySelector('.layout')?.classList.remove('homepage-mode');
         document.querySelectorAll('.top-btn').forEach(button => button.classList.toggle('active',button === workbenchButton));
         document.querySelectorAll('.page').forEach(item => item.classList.remove('active')); page.classList.add('active'); side(state.active);
         const crumb = document.getElementById('breadcrumb'); if (crumb) crumb.textContent = `工作台 / 控制台${state.active ? ` / ${pageNames[state.active]}` : ''}`;
         page.innerHTML = state.active === 'subscription' ? subscriptions() : state.active === 'scene' ? scenes() : state.active === 'app' ? apps() : state.active === 'cart' ? cart() : tickets();
-        const strip = page.querySelector('.scene-type-strip');
-        if (strip) mountSceneStrip(strip, previousOffset, refocusTab);
+        if (refocusTab) page.querySelector('.scene-type-tabs .active')?.focus({preventScroll:true});
       };
       window.openPersonalConsole = render;
 
@@ -7875,6 +7847,18 @@
         if (event.target.closest('[data-minimal-sub-search]')) { event.stopImmediatePropagation(); const keyword = (page.querySelector('[data-minimal-sub-keyword]')?.value || '').trim().toLowerCase(); const type = page.querySelector('[data-minimal-sub-type]')?.value || ''; page.querySelectorAll('[data-minimal-sub-row]').forEach(row => { row.hidden = (Boolean(type) && row.dataset.subType !== type) || (Boolean(keyword) && !row.textContent.toLowerCase().includes(keyword)); }); return; }
         const viewSubscription = event.target.closest('[data-minimal-subscription-view]'); if (viewSubscription) { event.stopImmediatePropagation(); const item = state.subscriptions[Number(viewSubscription.dataset.minimalSubscriptionView)]; openModal(item.status === '已订阅' ? '订阅详情' : '订阅申请',`<div class="console-detail-list"><p><b>名称：</b>${safe(item.name)}</p><p><b>状态：</b>${safe(item.status)}</p><p><b>资源类型：</b>${safe(item.type)}</p><p><b>申请原因：</b>${safe(item.reason)}</p><p><b>申请时间：</b>${safe(item.time)}</p></div>`); return; }
         const cancel = event.target.closest('[data-minimal-subscription-cancel]'); if (cancel) { event.stopImmediatePropagation(); const item = state.subscriptions[Number(cancel.dataset.minimalSubscriptionCancel)]; if (!item) return; const pending = item.status === '待审批'; item.status = pending ? '已撤销' : '已取消'; item.kind = 'done'; render('subscription'); toast(pending ? '订阅申请已撤销' : '订阅已取消'); return; }
+        const pageButton = event.target.closest('[data-scene-page]');
+        if (pageButton) {
+          event.stopImmediatePropagation();
+          if (pageButton.disabled) return;
+          const strip = pageButton.closest('.scene-type-strip');
+          const nextPage = Number(pageButton.dataset.scenePage);
+          const direction = pageButton.getAttribute('aria-label');
+          strip.innerHTML = sceneStrip(nextPage, state.activeSceneId);
+          const nextFocus = strip.querySelector(`.scene-pager [aria-label="${direction}"]:enabled`) || strip.querySelector('.scene-pager button:enabled');
+          nextFocus?.focus({preventScroll:true});
+          return;
+        }
         const sceneType = event.target.closest('[data-minimal-scene-type]'); if (sceneType) { event.stopImmediatePropagation(); state.activeSceneId = sceneType.dataset.minimalSceneType; render('scene'); return; }
         if (event.target.closest('[data-minimal-scene-edit]')) { event.stopImmediatePropagation(); const scene = activeScene(); if (!scene) return; openModal('编辑场景',`<div class="console-form-row"><label>场景名称</label><div class="scene-name-field"><input class="input" data-minimal-scene-edit-name maxlength="${sceneNameLimit}" value="${safe(scene.name)}"><small data-scene-name-count>${[...scene.name].length}/${sceneNameLimit} 字</small></div></div><div class="console-form-row"><label>场景描述</label><textarea class="input" data-minimal-scene-edit-description placeholder="请输入该场景的用途说明">${safe(scene.description)}</textarea></div><div class="console-form-row"><label>添加项目</label><div class="scene-project-picker"><div class="scene-project-search"><input class="input" data-minimal-scene-project-search placeholder="请输入项目名称或项目编号"><span data-minimal-scene-selected-count>已选择 ${scene.projectIds.length} 个项目</span></div><div class="scene-project-selector">${state.ingestedProjects.map(project => `<label data-minimal-scene-project-row><input type="checkbox" value="${project.id}" data-minimal-scene-edit-project ${scene.projectIds.includes(project.id) ? 'checked' : ''}><span><b>${safe(project.name)}</b><small>${safe(project.no)} · ${safe(project.stage)} · ${project.models.length} 个子模型</small></span></label>`).join('')}<div class="scene-project-search-empty" data-minimal-scene-project-empty hidden>未找到匹配项目</div></div></div></div>`,'<button class="btn light" type="button" data-minimal-console-close>取消</button><button class="btn primary" type="button" data-minimal-scene-edit-confirm>保存</button>'); return; }
         if (event.target.closest('[data-minimal-scene-edit-confirm]')) { event.stopImmediatePropagation(); const scene = activeScene(); if (!scene) return; const name = validateSceneName(modal.querySelector('[data-minimal-scene-edit-name]')?.value,scene.id); if (!name) return; scene.name = name; scene.description = modal.querySelector('[data-minimal-scene-edit-description]')?.value.trim() || '暂无场景描述'; scene.projectIds = [...modal.querySelectorAll('[data-minimal-scene-edit-project]:checked')].map(input => input.value); modal.classList.remove('open'); render('scene'); toast('场景已更新'); return; }
@@ -7921,18 +7905,15 @@
       style.textContent += '.scene-project-picker{min-width:0}.scene-project-search{display:flex;align-items:center;gap:10px;margin-bottom:8px}.scene-project-search .input{flex:1;min-width:0;height:34px}.scene-project-search>span{flex:0 0 auto;color:#7d8a82;font-size:12px;white-space:nowrap}.scene-project-search-empty{padding:32px 12px;text-align:center;color:#929d96;font-size:12px}';
       style.textContent += `
         .scene-type-strip{min-width:0;overflow:hidden}
-        .scene-type-tabs{flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-        .scene-type-tabs::-webkit-scrollbar{display:none}
-        .scene-type-tabs>button{flex:0 0 180px;min-width:0}
+        .scene-type-tabs{flex:1;min-width:0}
+        .scene-type-tabs>button{flex:0 1 180px;min-width:0;padding-inline:clamp(6px,1vw,18px)}
         .scene-type-tabs>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
         .scene-type-tabs>button>small{white-space:nowrap}
-        .scene-type-strip>.scene-scroll-arrow{flex:0 0 32px;align-self:stretch;display:grid;place-items:center;min-width:0;padding:0;color:#347752}
-        .scene-scroll-arrow:last-child{border-right:0;border-left:1px solid #e5ebe7}
-        .scene-scroll-arrow::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-        .scene-scroll-arrow:first-child::before{transform:rotate(135deg)}
-        .scene-type-strip>.scene-scroll-arrow[hidden]{display:none}
-        .scene-type-strip>.scene-scroll-arrow:disabled{color:#bdc8c0;cursor:default}
-        .scene-type-strip>.scene-scroll-arrow:enabled:hover{background:#f2f8f4}
+        .scene-pager{display:flex;align-items:center;gap:3px;flex:none;align-self:stretch;border-left:1px solid #e5ebe7;padding:0 6px;color:#66746b}
+        .scene-pager span{min-width:32px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+        .scene-pager button{min-width:28px;height:30px;padding:0;border:0;text-align:center;font:20px/1 sans-serif;color:#347752}
+        .scene-pager button:disabled{color:#bdc8c0;cursor:default}
+        .scene-pager button:enabled:hover{background:#f2f8f4}
         .scene-type-strip button:focus-visible{outline:2px solid #39815a;outline-offset:-3px}
         .scene-name-field{min-width:0}.scene-name-field>.input{display:block}.scene-name-field>small{display:block;margin-top:5px;color:#8a958e;text-align:right;font-size:11px}
       `;
