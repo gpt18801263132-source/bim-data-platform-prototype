@@ -7805,7 +7805,7 @@
         const models = selectedProjects.flatMap(project => project.models.map(model => ({...model,project:project.name,projectId:project.id})));
         if (!scene) return shell('我的场景','按场景类型组织已入库项目，并集中查看场景内的全部子模型。','<section class="console-table-card scene-empty-state"><b>暂无场景类型</b><p>请先新增场景类型，再添加已入库项目。</p></section>','<button class="btn primary" type="button" data-minimal-scene-create>新增场景类型</button>');
         return shell('我的场景','按场景类型组织已入库项目，并集中查看场景内的全部子模型。',`
-          <section class="scene-type-strip" aria-label="场景类型">${sceneStrip(Math.floor(state.sceneTypes.indexOf(scene) / scenesPerPage), scene.id)}</section>
+          ${state.sceneTypes.length > 1 ? `<section class="scene-type-strip" aria-label="场景类型">${sceneStrip(Math.floor(state.sceneTypes.indexOf(scene) / scenesPerPage), scene.id)}</section>` : ''}
           <section class="scene-current-head"><div><h3>${safe(scene?.name || '未命名场景')}</h3><p>${safe(scene?.description || '暂无场景描述')}</p></div><div class="scene-current-actions"><span>包含 ${selectedProjects.length} 个项目 · ${models.length} 个子模型</span><button class="btn light" type="button" data-minimal-scene-edit>编辑场景</button><button class="btn light scene-delete-button" type="button" data-minimal-scene-delete>删除场景</button></div></section>
           <section class="console-table-card scene-project-card"><div class="console-card-head"><b>场景项目</b><span>当前场景已添加的项目</span></div><table><thead><tr><th>项目名称</th><th>项目编号</th><th>项目阶段</th><th>入库时间</th><th>子模型数</th><th>操作</th></tr></thead><tbody>${selectedProjects.length ? selectedProjects.map(project => `<tr><td>${safe(project.name)}</td><td>${safe(project.no)}</td><td>${safe(project.stage)}</td><td>${safe(project.time)}</td><td>${project.models.length}</td><td><button class="link" type="button" data-minimal-scene-view-project="${project.id}">查看项目</button></td></tr>`).join('') : '<tr><td colspan="6" class="console-empty">当前场景尚未添加项目，请通过“编辑场景”进行配置</td></tr>'}</tbody></table></section>
           <section class="console-table-card scene-model-card"><div class="console-card-head"><b>子模型提取</b><span>当前场景所含项目的全部子模型</span></div><table><thead><tr><th>子模型名称</th><th>所属项目</th><th>专业</th><th>文件格式</th><th>操作</th></tr></thead><tbody>${models.length ? models.map((model,index) => `<tr><td>${safe(model.name)}</td><td>${safe(model.project)}</td><td>${safe(model.major)}</td><td>${safe(model.format)}</td><td><button class="link" type="button" data-minimal-scene-model="${index}">查看模型</button></td></tr>`).join('') : '<tr><td colspan="5" class="console-empty">当前场景尚未添加项目，暂无可提取子模型</td></tr>'}</tbody></table></section>`, '<button class="btn primary" type="button" data-minimal-scene-create>新增场景类型</button>');
@@ -7914,7 +7914,7 @@
       style.textContent += '.scene-project-picker{min-width:0}.scene-project-search{display:flex;align-items:center;gap:10px;margin-bottom:8px}.scene-project-search .input{flex:1;min-width:0;height:34px}.scene-project-search>span{flex:0 0 auto;color:#7d8a82;font-size:12px;white-space:nowrap}.scene-project-search-empty{padding:32px 12px;text-align:center;color:#929d96;font-size:12px}';
       style.textContent += `
         .scene-type-strip{min-width:0;overflow:hidden}
-        .scene-type-tabs{flex:1;min-width:0}
+        .scene-type-tabs{flex:1;min-width:0;justify-content:flex-start}
         .scene-type-tabs>button{flex:0 1 180px;min-width:0;padding-inline:clamp(6px,1vw,18px)}
         .scene-type-tabs>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
         .scene-type-tabs>button>small{white-space:nowrap}
